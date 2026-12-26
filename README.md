@@ -220,6 +220,6 @@ Auth.js, Spring Security, Laravel Socialite หรือตัวอื่น �
 
 ## โปรเจกต์อื่นสำหรับนักพัฒนาไทย
 
-[thaid](https://github.com/nuttakulsv/thaid) เข้าสู่ระบบด้วย ThaID · [moph-provider-id](https://github.com/nuttakulsv/moph-provider-id) Provider ID ของกระทรวงสาธารณสุข · [bahttext](https://github.com/nuttakulsv/bahttext) แปลงเงินเป็นตัวอักษรไทย
+[thai-tax-id](https://github.com/nuttakulsv/thai-tax-id) ค้นบริษัทจากเลขผู้เสียภาษี · [thai-etax-invoice](https://github.com/nuttakulsv/thai-etax-invoice) XML ของ e-Tax Invoice · [thaid](https://github.com/nuttakulsv/thaid) เข้าสู่ระบบด้วย ThaID · [moph-provider-id](https://github.com/nuttakulsv/moph-provider-id) Provider ID ของกระทรวงสาธารณสุข · [bahttext](https://github.com/nuttakulsv/bahttext) แปลงเงินเป็นตัวอักษรไทย
 
 MIT
