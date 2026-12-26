@@ -1,0 +1,8 @@
+{
+  "name": "nuttakulsv/tangrath-login",
+  "description": "Log in with Tang Rath (ทางรัฐ, DGA Digital ID)",
+  "type": "library",
+  "license": "MIT",
+  "require": { "php": ">=8.1", "ext-curl": "*", "ext-json": "*", "ext-openssl": "*" },
+  "autoload": { "psr-4": { "Nuttakulsv\\TangRath\\": "php/src/" } }
+}

@@ -1,0 +1,77 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule:
+    - cron: '37 2 * * 1' # every Monday, to notice when DGA changes something
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  typescript:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+  examples:
+    runs-on: ubuntu-24.04
+    env: { TANGRATH_ISSUER: "http://localhost:9800", TANGRATH_CLIENT_ID: demo, TANGRATH_CLIENT_SECRET: demo, SESSION_SECRET: only-for-this-test-only-for-this-test }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npm pack
+      - run: npm install ../../tangrath-login-*.tgz && npm run build
+        working-directory: examples/nextjs
+      - run: |
+          node src/mock.ts &
+          TANGRATH_REDIRECT_URI=http://localhost:3000/callback node examples/node.ts &
+          (cd examples/nextjs && TANGRATH_REDIRECT_URI=http://localhost:3001/callback npx next start -p 3001) &
+          TANGRATH_REDIRECT_URI=http://localhost:3002/callback php -S localhost:3002 examples/php/index.php &
+          for p in 9800/.well-known/openid-configuration 3000 3001 3002; do curl -s -o /dev/null --retry 30 --retry-delay 1 --retry-all-errors localhost:$p; done
+          for p in 3000 3001 3002; do node test/login-flow.ts http://localhost:$p; done
+  php:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix: { php: ['8.1', '8.4'] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '${{ matrix.php }}', tools: composer }
+      - run: composer validate --strict && php php/test.php
+  go:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-go@v5
+        with: { go-version: stable, cache: false }
+      - run: go vet ./... && go test -race ./...
+        working-directory: go
+      - run: go vet .
+        working-directory: examples/go
+  java:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix: { java: [17, 21] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '${{ matrix.java }}', cache: maven }
+      - run: mvn -q -B test
+        working-directory: java
+  live:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node test/live.ts
