@@ -58,7 +58,7 @@ export async function startMock(port = 9800, { phone = false, qrSeconds = 120 } 
   });
 
   async function answer(req: IncomingMessage, res: ServerResponse) {
-    const { pathname, searchParams: q } = new URL(req.url ?? '/', url);
+    const { pathname, searchParams: q } = new URL('/' + (req.url ?? '').replace(/^\/+/, ''), url);
     const json = (status: number, body: unknown) => {
       res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
       res.end(JSON.stringify(body));
